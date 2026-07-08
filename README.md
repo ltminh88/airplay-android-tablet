@@ -8,16 +8,17 @@
 
 <p><em>Turn your Android tablet into a second display for macOS — USB-C or wireless over WiFi</em></p>
 
+<p><strong>Fork of <a href="https://github.com/tranvuongquocdat/SideScreen">tranvuongquocdat/SideScreen</a> — adds a fix for the black screen on Unisoc/Spreadtrum tablets</strong></p>
+
 <p>
-  <img src="https://img.shields.io/github/v/release/tranvuongquocdat/SideScreen?style=for-the-badge&label=version&color=blue" alt="Version">
-  <a href="https://github.com/tranvuongquocdat/SideScreen/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/tranvuongquocdat/SideScreen?style=for-the-badge&color=34C759" alt="License">
+  <a href="https://github.com/ltminh88/airplay-android-tablet/releases">
+    <img src="https://img.shields.io/github/v/release/ltminh88/airplay-android-tablet?style=for-the-badge&label=version&color=blue&include_prereleases" alt="Version">
   </a>
-  <a href="https://github.com/tranvuongquocdat/SideScreen/stargazers">
-    <img src="https://img.shields.io/github/stars/tranvuongquocdat/SideScreen?style=for-the-badge&color=FF9500" alt="Stars">
+  <a href="https://github.com/ltminh88/airplay-android-tablet/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/ltminh88/airplay-android-tablet?style=for-the-badge&color=34C759" alt="License">
   </a>
-  <a href="https://github.com/tranvuongquocdat/SideScreen/releases">
-    <img src="https://img.shields.io/github/downloads/tranvuongquocdat/SideScreen/total?style=for-the-badge&color=8E44AD&label=downloads" alt="Downloads">
+  <a href="https://github.com/ltminh88/airplay-android-tablet/releases">
+    <img src="https://img.shields.io/github/downloads/ltminh88/airplay-android-tablet/total?style=for-the-badge&color=8E44AD&label=downloads" alt="Downloads">
   </a>
 </p>
 
@@ -34,6 +35,24 @@
 <div align="center">
   <img src="resources/screenshots/hero_screenshot.jpeg" alt="Side Screen — Mac + Android tablet as second display" width="800"/>
 </div>
+
+---
+
+## About this fork
+
+This is a fork of **[tranvuongquocdat/SideScreen](https://github.com/tranvuongquocdat/SideScreen)** (MIT). It adds a single, targeted fix: **Unisoc/Spreadtrum tablets no longer show a permanent black screen.**
+
+**The problem** — on Unisoc/Spreadtrum SoCs (e.g. the **Yuho Tab 10 / SC9863A + PowerVR**), the vendor hardware HEVC decoder (`OMX.sprd.hevc`) configures and starts successfully but never renders decoded frames to the output Surface. The video pipeline is healthy (frames arrive, decode reports full FPS) yet the SurfaceView stays empty — the user sees only a black screen.
+
+**The fix** — the client's HEVC capability probe (`CodecCapabilities.hasHevcDecoder`) used to return `true` whenever *any* HEVC decoder was present. It now counts only a **working hardware** HEVC decoder: software decoders and a denylist of broken vendor prefixes (`omx.sprd.`, `c2.sprd.`) are ignored. Affected devices then advertise **AVC-only**, the Mac streams **H.264**, and the device's hardware AVC decoder renders it correctly.
+
+**Compatibility** — universal. On tablets with a good hardware HEVC decoder (Qualcomm, MediaTek, Exynos, Tensor…) behaviour is **identical to upstream** — still HEVC, no side effects. Only broken-HEVC devices are rerouted to H.264. The macOS host is **unmodified**; use the official `.dmg`.
+
+📦 **Downloads (patched Android build + Mac host):** [**Releases**](https://github.com/ltminh88/airplay-android-tablet/releases)
+
+> The APK here is **debug-signed**, so it can't update over a store build — uninstall the original first (`adb uninstall com.sidescreen.app`) before installing.
+
+<p align="right"><a href="#readme-top">↑ Back to top</a></p>
 
 ---
 
@@ -110,7 +129,7 @@ Run a Mac with no display of its own — a Mac Studio or Mini on the go, or a la
 | | macOS Host | Android Client |
 |---|---|---|
 | **OS** | macOS 13 (Ventura)+ | Android 8.0 (API 26)+ |
-| **Hardware** | Apple Silicon or Intel | H.265 hardware decoder |
+| **Hardware** | Apple Silicon or Intel | H.265 **or H.264** hardware decoder (this fork falls back to H.264 on Unisoc/Spreadtrum) |
 | **USB mode** | USB-C port + `adb` (`brew install android-platform-tools`) | USB-C cable + USB Debugging enabled |
 | **Wireless mode** | Same WiFi network as the tablet (5 GHz recommended) | Camera (for QR scan) + Google Play Services (for ML Kit barcode) |
 
@@ -118,10 +137,10 @@ Run a Mac with no display of its own — a Mac Studio or Mini on the go, or a la
 
 ## Installation
 
-Download the latest release from [**GitHub Releases**](https://github.com/tranvuongquocdat/SideScreen/releases):
+Download the latest release from [**this fork's GitHub Releases**](https://github.com/ltminh88/airplay-android-tablet/releases):
 
-- **macOS**: Download `.dmg`, open it, drag Side Screen to Applications
-- **Android**: Download `.apk`, install on your tablet (enable "Unknown sources" if needed). Port forwarding is handled automatically by the Mac app.
+- **macOS**: Download `.dmg`, open it, drag Side Screen to Applications (unmodified official host)
+- **Android**: Download `.apk`, install on your tablet (enable "Unknown sources" if needed). Uninstall any prior store build first — this build is debug-signed. Port forwarding is handled automatically by the Mac app.
 
 > **⚠️ macOS Gatekeeper**
 > If macOS says the app is "damaged", open Terminal and run:
@@ -146,8 +165,8 @@ Download the latest release from [**GitHub Releases**](https://github.com/tranvu
 <summary><strong>Build from source (for developers)</strong></summary>
 
 ```bash
-git clone https://github.com/tranvuongquocdat/SideScreen.git
-cd SideScreen
+git clone https://github.com/ltminh88/airplay-android-tablet.git
+cd airplay-android-tablet
 
 # macOS
 cd MacHost && swift build -c release
@@ -285,8 +304,8 @@ If Side Screen is useful to you, consider supporting development:
 
 <div align="center">
 
-Made with ❤️ by **Tran Vuong Quoc Dat**
+Original project made with ❤️ by **[Tran Vuong Quoc Dat](https://github.com/tranvuongquocdat)** · Unisoc/Spreadtrum fix maintained by **[ltminh88](https://github.com/ltminh88)**
 
-[Report Bug](https://github.com/tranvuongquocdat/SideScreen/issues) · [Request Feature](https://github.com/tranvuongquocdat/SideScreen/issues) · [Discussions](https://github.com/tranvuongquocdat/SideScreen/discussions)
+[Report a fork issue](https://github.com/ltminh88/airplay-android-tablet/issues) · [Upstream project](https://github.com/tranvuongquocdat/SideScreen) · [sidescreen.dev](https://sidescreen.dev)
 
 </div>
